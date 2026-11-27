@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --acm-bg: #f5f7fa;
+  --acm-surface: #ffffff;
+  --acm-surface-2: #eef2f6;
+  --acm-border: #dce3ec;
+  --acm-text: #0f172a;
+  --acm-muted: #5b677a;
+}
+
+.dark {
+  color-scheme: dark;
+  --acm-bg: #0c1017;
+  --acm-surface: #131923;
+  --acm-surface-2: #1a2230;
+  --acm-border: #253042;
+  --acm-text: #e6edf5;
+  --acm-muted: #8b9bb4;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--acm-bg);
+  color: var(--acm-text);
+  font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+/* Compact subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 138, 165, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 138, 165, 0.55);
+}
