@@ -2,7 +2,6 @@
   import { untrack } from 'svelte';
   import type { AppSettings, LlmProtocol } from '../types';
   import { api } from '../api';
-  import { formatTime, getLocalTimezoneCode, TIME_FORMAT_PRESETS } from '../time';
   import Icon from './Icon.svelte';
 
   interface Props {
@@ -14,14 +13,11 @@
   let { settings, onClose, onSave }: Props = $props();
 
   let draft = $state<AppSettings>(untrack(() => JSON.parse(JSON.stringify(settings))));
-  let activeTab = $state<'llm' | 'time' | 'general'>('llm');
+  let activeTab = $state<'llm' | 'general'>('llm');
   let saving = $state(false);
   let testing = $state(false);
   let testMsg = $state<string | null>(null);
   let testOk = $state(false);
-
-  const nowSample = Date.now();
-  const localTz = getLocalTimezoneCode();
 
   function applyProtocolDefaults(protocol: LlmProtocol) {
     draft.llm.protocol = protocol;
@@ -70,11 +66,11 @@
 
 <div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
   <div
-    class="w-full max-w-2xl rounded-lg border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-xl overflow-hidden flex flex-col max-h-[86vh]"
+    class="w-full max-w-2xl rounded-lg border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
   >
     <div class="h-10 px-4 border-b border-[var(--acm-border)] flex items-center justify-between">
       <div class="flex items-center gap-2 font-semibold text-xs">
-        <Icon name="settings" size={14} class="text-[var(--acm-muted)]" />
+        <Icon name="settings" size={14} class="text-[var(--acm-accent)]" />
         <span>设置</span>
       </div>
       <button
@@ -87,33 +83,24 @@
     </div>
 
     <div class="flex flex-1 min-h-0">
-      <nav class="w-38 shrink-0 border-r border-[var(--acm-border)] p-2 space-y-0.5 text-xs bg-[var(--acm-surface-2)]/50">
+      <nav class="w-38 shrink-0 border-r border-[var(--acm-border)] p-2 space-y-1 text-xs bg-[var(--acm-surface-2)]/50">
         <button
           type="button"
-          class="w-full px-2.5 py-1.5 rounded text-left cursor-pointer {activeTab === 'llm'
-            ? 'bg-[var(--acm-hover)] text-[var(--acm-text)] font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]/60'}"
+          class="w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer {activeTab === 'llm'
+            ? 'bg-[var(--acm-accent-soft)] text-[var(--acm-accent)] font-medium'
+            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]'}"
           onclick={() => (activeTab = 'llm')}
         >
           LLM API 与模型
         </button>
         <button
           type="button"
-          class="w-full px-2.5 py-1.5 rounded text-left cursor-pointer {activeTab === 'time'
-            ? 'bg-[var(--acm-hover)] text-[var(--acm-text)] font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]/60'}"
-          onclick={() => (activeTab = 'time')}
-        >
-          时间格式
-        </button>
-        <button
-          type="button"
-          class="w-full px-2.5 py-1.5 rounded text-left cursor-pointer {activeTab === 'general'
-            ? 'bg-[var(--acm-hover)] text-[var(--acm-text)] font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]/60'}"
+          class="w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer {activeTab === 'general'
+            ? 'bg-[var(--acm-accent-soft)] text-[var(--acm-accent)] font-medium'
+            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]'}"
           onclick={() => (activeTab = 'general')}
         >
-          其他与目录
+          其他
         </button>
       </nav>
 
@@ -124,7 +111,7 @@
               <label for="llm-proto" class="block font-medium mb-1">接口协议</label>
               <select
                 id="llm-proto"
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
                 value={draft.llm.protocol}
                 onchange={(e) =>
                   applyProtocolDefaults((e.currentTarget as HTMLSelectElement).value as LlmProtocol)}
@@ -142,7 +129,7 @@
                 type="text"
                 bind:value={draft.llm.baseUrl}
                 placeholder="https://api.openai.com/v1"
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
               />
             </div>
 
@@ -154,7 +141,7 @@
                   type="text"
                   bind:value={draft.llm.model}
                   placeholder="gpt-4.1-mini"
-                  class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                  class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
                 />
               </div>
               <div>
@@ -178,7 +165,7 @@
                 type="password"
                 bind:value={draft.llm.apiKey}
                 placeholder="sk-..."
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
               />
             </div>
 
@@ -188,14 +175,14 @@
                 id="llm-sys"
                 rows="3"
                 bind:value={draft.llm.customSystemPrompt}
-                class="w-full p-2 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full p-2 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
               ></textarea>
             </div>
 
             <div class="flex items-center gap-3 pt-1">
               <button
                 type="button"
-                class="h-7 px-3 rounded border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
+                class="h-7 px-3 rounded-md border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
                 onclick={handleTestConnection}
                 disabled={testing}
               >
@@ -208,92 +195,26 @@
               {/if}
             </div>
           </div>
-        {:else if activeTab === 'time'}
-          <div class="space-y-3.5">
-            <div class="p-3 rounded border border-[var(--acm-border)] bg-[var(--acm-surface-2)] space-y-1">
-              <div class="text-[11px] text-[var(--acm-muted)]">
-                本机时区识别：<span class="font-mono font-semibold text-[var(--acm-text)]">{localTz}</span>（24 小时制）
-              </div>
-              <div class="text-sm font-mono tabular-nums">
-                {formatTime(nowSample, draft.timeFormat)}
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <div class="font-medium mb-1">预设格式</div>
-              {#each TIME_FORMAT_PRESETS as preset}
-                <label
-                  class="flex items-center justify-between px-2.5 py-2 rounded border cursor-pointer {draft.timeFormat === preset.value
-                    ? 'border-[var(--acm-accent)] bg-[var(--acm-accent-soft)]'
-                    : 'border-[var(--acm-border)] hover:bg-[var(--acm-hover)]/60'}"
-                >
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="timeFormat"
-                      value={preset.value}
-                      checked={draft.timeFormat === preset.value}
-                      onchange={() => (draft.timeFormat = preset.value)}
-                      class="accent-[var(--acm-accent)]"
-                    />
-                    <div>
-                      <div class="font-medium">{preset.label}</div>
-                      <div class="text-[11px] font-mono text-[var(--acm-muted)]">{preset.value}</div>
-                    </div>
-                  </div>
-                  <span class="font-mono text-[11px] tabular-nums text-[var(--acm-muted)]">
-                    {formatTime(nowSample, preset.value)}
-                  </span>
-                </label>
-              {/each}
-            </div>
-
-            <div>
-              <label for="custom-time-fmt" class="block font-medium mb-1">自定义格式</label>
-              <input
-                id="custom-time-fmt"
-                type="text"
-                bind:value={draft.timeFormat}
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
-              />
-              <div class="text-[11px] text-[var(--acm-muted)] mt-1">
-                占位符：`YYYY` `MM` `DD` `hh` `mm` `ss` `&#123;timezone&#125;`（显示 Z0 / E8 / W8 等）。
-              </div>
-            </div>
-          </div>
         {:else}
-          <div class="space-y-3">
-            <div>
-              <label for="repo-dir" class="block font-medium mb-1">/repo/ 备份归档目录</label>
-              <input
-                id="repo-dir"
-                type="text"
-                bind:value={draft.repoDir}
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
-              />
-              <div class="text-[11px] text-[var(--acm-muted)] mt-1">
-                默认 `repo`，归档包命名：`&#123;AppName&#125; YYYYMMDD hhmmss &#123;timezone&#125;「备注」.zip`。
-              </div>
-            </div>
-
+          <div class="space-y-3.5">
             <div>
               <label for="rules-dir" class="block font-medium mb-1">规则库目录 (.rule.md)</label>
               <input
                 id="rules-dir"
                 type="text"
                 bind:value={draft.rulesDir}
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
               />
             </div>
 
             <div>
-              <label for="def-note" class="block font-medium mb-1">默认迁出备注</label>
+              <label for="def-note" class="block font-medium mb-1">默认迁出备注（可选）</label>
               <input
                 id="def-note"
                 type="text"
                 bind:value={draft.defaultExportNote}
                 placeholder="留空则不附带「备注」"
-                class="w-full h-8 px-2.5 rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
               />
             </div>
 
@@ -309,14 +230,14 @@
     <div class="px-4 py-2.5 border-t border-[var(--acm-border)] flex items-center justify-end gap-2">
       <button
         type="button"
-        class="h-7 px-3 rounded text-xs border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
+        class="h-7 px-3 rounded-md text-xs border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
         onclick={onClose}
       >
         取消
       </button>
       <button
         type="button"
-        class="h-7 px-3.5 rounded text-xs font-medium bg-[var(--acm-accent)] hover:bg-[var(--acm-accent-hover)] text-white cursor-pointer"
+        class="h-7 px-3.5 rounded-md text-xs font-medium bg-[var(--acm-accent)] hover:bg-[var(--acm-accent-hover)] text-white cursor-pointer"
         onclick={handleSubmit}
         disabled={saving}
       >

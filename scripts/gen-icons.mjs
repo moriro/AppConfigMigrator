@@ -43,14 +43,14 @@ function makePng(size) {
         raw[idx + 2] = 0;
         raw[idx + 3] = 0;
       } else if (inArrow) {
-        raw[idx] = 244;
-        raw[idx + 1] = 250;
+        raw[idx] = 248;
+        raw[idx + 1] = 251;
         raw[idx + 2] = 255;
         raw[idx + 3] = 255;
       } else {
-        raw[idx] = Math.round(14 + nx * 22);
-        raw[idx + 1] = Math.round(112 + ny * 62);
-        raw[idx + 2] = Math.round(218 + nx * 24);
+        raw[idx] = 2;
+        raw[idx + 1] = 132;
+        raw[idx + 2] = 199;
         raw[idx + 3] = 255;
       }
     }
@@ -74,10 +74,12 @@ function makePng(size) {
 
 const p32 = makePng(32);
 const p128 = makePng(128);
+const p256 = makePng(256);
 fs.writeFileSync('src-tauri/icons/32x32.png', p32);
 fs.writeFileSync('src-tauri/icons/128x128.png', p128);
+fs.writeFileSync('src-tauri/icons/128x128@2x.png', p256);
+fs.writeFileSync('src-tauri/icons/icon.png', p256);
 
-// Standard ICO embedding 32x32 PNG
 const icoHeader = Buffer.alloc(6 + 16);
 icoHeader.writeUInt16LE(0, 0);
 icoHeader.writeUInt16LE(1, 2);
@@ -91,4 +93,4 @@ icoHeader.writeUInt16LE(32, 12);
 icoHeader.writeUInt32LE(p32.length, 14);
 icoHeader.writeUInt32LE(22, 18);
 fs.writeFileSync('src-tauri/icons/icon.ico', Buffer.concat([icoHeader, p32]));
-console.log('Generated src-tauri/icons/{32x32.png,128x128.png,icon.ico}');
+console.log('Generated cross-platform icons in src-tauri/icons/');

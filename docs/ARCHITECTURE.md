@@ -36,8 +36,8 @@
 - **明亮 / 黑暗**（即时切换主题并持久化）
 - **设置**：
   - LLM 协议配置：`OpenAI Chat Completions` / `OpenAI Responses` / `Anthropic Messages`（API Base URL、API Key、Model、System Prompt 覆盖、连接测试）
-  - 时间格式：`YYYY/MM/DD hh:mm:ss {timezone}`、`YYYYMMDD hhmmss {timezone}` 等 24 小时制格式，自动识别本机时区并格式化为 `Z0`、`E8`、`W8`（半小时时区如 `E5.5`）
-  - 其他：`/repo/` 目录路径、规则目录路径、默认排除模式等
+  - 其他：规则目录路径、默认迁出备注、迁入确认栏默认自动备份开关
+  - 注：归档仓库固定为 `/repo/`，界面时间固定 24 小时制 `YYYY/MM/DD hh:mm:ss {timezone}`（自动识别本机时区 `Z0` / `E8` / `W8`），归档文件名固定安全格式 `YYYYMMDD hhmmss {timezone}`
 
 ---
 

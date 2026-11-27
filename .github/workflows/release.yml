@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+            is_windows: true
+          - platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+            is_windows: false
+          - platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+            is_windows: false
+          - platform: ubuntu-22.04
+            args: ''
+            is_windows: false
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build and publish Tauri bundles
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Config Migrator (ACM) v__VERSION__'
+          releaseBody: |
+            ## (App) Config Migrator (ACM)
+
+            小巧高性能桌面软件配置与环境备份、对比、迁入迁出工具（Tauri v2 + Rust + Svelte 5）。
+
+            ### 下载说明
+            - **Windows 安装版**：`Config Migrator_*_x64-setup.exe`（NSIS）或 `Config Migrator_*_x64_en-US.msi`（MSI）
+            - **Windows 便携免安装版**：`ACM-*-windows-x64-portable.zip`（解压即用，内置预设规则与 `/repo/`）
+            - **macOS**：`aarch64.dmg`（Apple Silicon M 系列） / `x64.dmg`（Intel）
+            - **Linux**：`.AppImage` / `.deb` / `.rpm`
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Build & Upload Windows Portable ZIP
+        if: matrix.is_windows
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $tag = "v$ver"
+          $stage = "portable-stage"
+          New-Item -ItemType Directory -Force -Path "$stage/rules/presets", "$stage/rules/custom", "$stage/repo" | Out-Null
+          Copy-Item "src-tauri/target/release/app-config-migrator.exe" "$stage/Config Migrator.exe"
+          Copy-Item "rules/presets/*.rule.md" "$stage/rules/presets/"
+          Copy-Item "README.md" "$stage/"
+          $zipName = "ACM-$tag-windows-x64-portable.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipName -Force
+          gh release upload $tag $zipName --clobber

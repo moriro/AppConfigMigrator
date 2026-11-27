@@ -1,7 +1,7 @@
 use crate::models::{AppEntry, AppRule, AppSettings, InspectedItem, RuleItem};
 use crate::registry::{export_registry_snapshot, registry_key_exists};
 use crate::rule_parser::{generate_rule_markdown, parse_rule_markdown};
-use crate::settings::resolve_path_from_root;
+use crate::settings::{resolve_path_from_root, resolve_resource_root};
 use crate::time_fmt::sanitize_filename_segment;
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use std::collections::BTreeMap;
@@ -203,7 +203,9 @@ pub fn collect_item_files(item: &RuleItem) -> Vec<CollectedFile> {
 /// Priority: custom > community > preset (same `id` overrides lower tier).
 pub fn load_all_rules(settings: &AppSettings) -> Vec<AppRule> {
     let rules_root = resolve_path_from_root(&settings.rules_dir);
+    let bundled_presets = resolve_resource_root().join("rules").join("presets");
     let tiers = [
+        ("preset", bundled_presets),
         ("preset", rules_root.join("presets")),
         ("community", rules_root.join("community")),
         ("custom", rules_root.join("custom")),
