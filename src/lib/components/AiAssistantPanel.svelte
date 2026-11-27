@@ -150,7 +150,7 @@
   <!-- 头部 -->
   <div class="px-3.5 py-2.5 border-b border-[var(--acm-border)] flex items-center justify-between">
     <div class="flex items-center gap-2 min-w-0">
-      <Icon name="sparkles" size={16} class="text-sky-500 shrink-0" />
+      <span class="text-sky-500 text-sm leading-none shrink-0">✦</span>
       <span class="font-semibold text-xs">AI 迁移助手</span>
       <button
         type="button"

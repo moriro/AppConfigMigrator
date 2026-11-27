@@ -65,14 +65,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: 'Config Migrator (ACM) v__VERSION__'
+          releaseName: 'App Config Migrator v__VERSION__'
           releaseBody: |
-            ## (App) Config Migrator (ACM)
+            ## App Config Migrator (ACM)
 
             小巧高性能桌面软件配置与环境备份、对比、迁入迁出工具（Tauri v2 + Rust + Svelte 5）。
 
             ### 下载说明
-            - **Windows 安装版**：`Config Migrator_*_x64-setup.exe`（NSIS）或 `Config Migrator_*_x64_en-US.msi`（MSI）
+            - **Windows 安装版**：`App Config Migrator_*_x64-setup.exe`（NSIS）或 `App Config Migrator_*_x64_en-US.msi`（MSI）
             - **Windows 便携免安装版**：`ACM-*-windows-x64-portable.zip`（解压即用，内置预设规则与 `/repo/`）
             - **macOS**：`aarch64.dmg`（Apple Silicon M 系列） / `x64.dmg`（Intel）
             - **Linux**：`.AppImage` / `.deb` / `.rpm`
@@ -90,7 +90,7 @@ jobs:
           $tag = "v$ver"
           $stage = "portable-stage"
           New-Item -ItemType Directory -Force -Path "$stage/rules/presets", "$stage/rules/custom", "$stage/repo" | Out-Null
-          Copy-Item "src-tauri/target/release/app-config-migrator.exe" "$stage/Config Migrator.exe"
+          Copy-Item "src-tauri/target/release/app-config-migrator.exe" "$stage/App Config Migrator.exe"
           Copy-Item "rules/presets/*.rule.md" "$stage/rules/presets/"
           Copy-Item "README.md" "$stage/"
           $zipName = "ACM-$tag-windows-x64-portable.zip"

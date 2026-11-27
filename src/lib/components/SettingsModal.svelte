@@ -10,6 +10,104 @@
     onSave: (updated: AppSettings) => Promise<void>;
   }
 
+  interface LlmPreset {
+    id: string;
+    name: string;
+    protocol: LlmProtocol;
+    baseUrl: string;
+    model: string;
+    models: string[];
+    defaultApiKey?: string;
+    hint?: string;
+  }
+
+  const LLM_PRESETS: LlmPreset[] = [
+    {
+      id: 'deepseek',
+      name: 'DeepSeek',
+      protocol: 'openai_chat',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat',
+      models: ['deepseek-chat', 'deepseek-reasoner'],
+      hint: 'DeepSeek 官方 API（OpenAI 兼容）',
+    },
+    {
+      id: 'gemini',
+      name: 'Google Gemini',
+      protocol: 'openai_chat',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      model: 'gemini-2.5-flash',
+      models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+      hint: 'Google AI Studio OpenAI 兼容端点',
+    },
+    {
+      id: 'openai-chat',
+      name: 'OpenAI Chat',
+      protocol: 'openai_chat',
+      baseUrl: 'https://api.openai.com/v1',
+      model: 'gpt-4.1-mini',
+      models: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
+    },
+    {
+      id: 'openai-responses',
+      name: 'OpenAI Responses',
+      protocol: 'openai_responses',
+      baseUrl: 'https://api.openai.com/v1',
+      model: 'gpt-4.1',
+      models: ['gpt-4.1', 'gpt-4.1-mini', 'o4-mini'],
+    },
+    {
+      id: 'anthropic',
+      name: 'Anthropic Claude',
+      protocol: 'anthropic',
+      baseUrl: 'https://api.anthropic.com',
+      model: 'claude-sonnet-4-20250514',
+      models: ['claude-sonnet-4-20250514', 'claude-opus-4-20250514', 'claude-3-5-haiku-20241022'],
+    },
+    {
+      id: 'openrouter',
+      name: 'OpenRouter',
+      protocol: 'openai_chat',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      model: 'anthropic/claude-sonnet-4',
+      models: ['anthropic/claude-sonnet-4', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat-v3-0324'],
+    },
+    {
+      id: 'qwen',
+      name: '通义千问 Qwen',
+      protocol: 'openai_chat',
+      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      model: 'qwen-plus',
+      models: ['qwen-plus', 'qwen-max', 'qwen-turbo'],
+    },
+    {
+      id: 'zhipu',
+      name: '智谱 GLM',
+      protocol: 'openai_chat',
+      baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+      model: 'glm-4-plus',
+      models: ['glm-4-plus', 'glm-4-air', 'glm-4-flash'],
+    },
+    {
+      id: 'kimi',
+      name: '月之暗面 Kimi',
+      protocol: 'openai_chat',
+      baseUrl: 'https://api.moonshot.cn/v1',
+      model: 'kimi-k2-0711-preview',
+      models: ['kimi-k2-0711-preview', 'moonshot-v1-8k', 'moonshot-v1-32k'],
+    },
+    {
+      id: 'ollama',
+      name: 'Ollama (本地)',
+      protocol: 'openai_chat',
+      baseUrl: 'http://127.0.0.1:11434/v1',
+      model: 'qwen2.5:14b',
+      models: ['qwen2.5:14b', 'deepseek-r1:14b', 'llama3.2'],
+      defaultApiKey: 'ollama',
+      hint: '本地运行，无需真实 API Key',
+    },
+  ];
+
   let { settings, onClose, onSave }: Props = $props();
 
   let draft = $state<AppSettings>(untrack(() => JSON.parse(JSON.stringify(settings))));
@@ -18,6 +116,24 @@
   let testing = $state(false);
   let testMsg = $state<string | null>(null);
   let testOk = $state(false);
+
+  let matchedPreset = $derived(
+    LLM_PRESETS.find(
+      (p) =>
+        p.protocol === draft.llm.protocol &&
+        draft.llm.baseUrl.trim().replace(/\/+$/, '') === p.baseUrl
+    ) ?? null
+  );
+
+  function applyPreset(preset: LlmPreset) {
+    draft.llm.protocol = preset.protocol;
+    draft.llm.baseUrl = preset.baseUrl;
+    draft.llm.model = preset.model;
+    if (preset.defaultApiKey && !draft.llm.apiKey.trim()) {
+      draft.llm.apiKey = preset.defaultApiKey;
+    }
+    testMsg = null;
+  }
 
   function applyProtocolDefaults(protocol: LlmProtocol) {
     draft.llm.protocol = protocol;
@@ -109,6 +225,29 @@
       <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
         {#if activeTab === 'llm'}
           <div class="space-y-3">
+            <!-- 快速模板 -->
+            <div>
+              <div class="font-medium mb-1.5 flex items-center justify-between">
+                <span>服务商快速模板</span>
+                {#if matchedPreset?.hint}
+                  <span class="text-[11px] font-normal text-[var(--acm-muted)]">{matchedPreset.hint}</span>
+                {/if}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                {#each LLM_PRESETS as preset}
+                  <button
+                    type="button"
+                    class="px-2.5 py-1 rounded-lg border text-[11px] transition-colors cursor-pointer {matchedPreset?.id === preset.id
+                      ? 'border-sky-500 bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium'
+                      : 'border-[var(--acm-border)] bg-[var(--acm-bg)] hover:bg-[var(--acm-surface-2)] text-[var(--acm-text)]'}"
+                    onclick={() => applyPreset(preset)}
+                  >
+                    {preset.name}
+                  </button>
+                {/each}
+              </div>
+            </div>
+
             <div>
               <label for="llm-proto" class="block font-medium mb-1">接口协议</label>
               <select
@@ -130,7 +269,7 @@
                 id="llm-url"
                 type="text"
                 bind:value={draft.llm.baseUrl}
-                placeholder="https://api.openai.com/v1"
+                placeholder="https://api.deepseek.com/v1"
                 class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
               />
             </div>
@@ -142,7 +281,7 @@
                   id="llm-model"
                   type="text"
                   bind:value={draft.llm.model}
-                  placeholder="gpt-4.1-mini / claude-sonnet-4-20250514"
+                  placeholder="deepseek-chat / gemini-2.5-flash"
                   class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
                 />
               </div>
@@ -160,13 +299,30 @@
               </div>
             </div>
 
+            {#if matchedPreset && matchedPreset.models.length > 0}
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-[var(--acm-muted)]">常用模型：</span>
+                {#each matchedPreset.models as m}
+                  <button
+                    type="button"
+                    class="px-2 py-0.5 rounded-md font-mono border cursor-pointer {draft.llm.model === m
+                      ? 'border-sky-500/60 bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                      : 'border-[var(--acm-border)] text-[var(--acm-muted)] hover:bg-[var(--acm-surface-2)]'}"
+                    onclick={() => (draft.llm.model = m)}
+                  >
+                    {m}
+                  </button>
+                {/each}
+              </div>
+            {/if}
+
             <div>
               <label for="llm-key" class="block font-medium mb-1">API Key</label>
               <input
                 id="llm-key"
                 type="password"
                 bind:value={draft.llm.apiKey}
-                placeholder="sk-..."
+                placeholder="sk-...（本地 Ollama 可留空）"
                 class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
               />
             </div>

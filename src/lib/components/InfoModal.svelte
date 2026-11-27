@@ -16,7 +16,7 @@
     <div class="px-5 py-3.5 border-b border-[var(--acm-border)] flex items-center justify-between">
       <div class="font-semibold text-sm flex items-center gap-2">
         <Icon name={mode === 'community' ? 'globe' : 'info'} size={17} class="text-sky-500" />
-        <span>{mode === 'community' ? '社区规则方案（未来规划）' : '关于 (App) Config Migrator'}</span>
+        <span>{mode === 'community' ? '社区规则方案（未来规划）' : '关于 App Config Migrator'}</span>
       </div>
       <button
         type="button"
@@ -50,7 +50,7 @@
             <Icon name="logo" size={22} />
           </div>
           <div>
-            <div class="text-sm font-bold">(App) Config Migrator (ACM)</div>
+            <div class="text-sm font-bold">App Config Migrator (ACM)</div>
             <div class="text-[11px] text-[var(--acm-muted)] font-mono">v0.1.0 · Tauri v2 + Rust + Svelte 5</div>
           </div>
         </div>

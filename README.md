@@ -1,6 +1,6 @@
-# (App) Config Migrator (ACM)
+# App Config Migrator (ACM)
 
-**Config Migrator (ACM)** 是一款面向 Windows 的小巧、高性能软件配置与运行环境备份、对比、迁入与迁出工具。
+**App Config Migrator (ACM)** 是一款面向 Windows 的小巧、高性能软件配置与运行环境备份、对比、迁入与迁出工具。
 
 采用 **Tauri v2 (Rust) + WebView2 + Svelte 5 + TypeScript + Tailwind CSS** 技术栈，兼顾原生文件/注册表处理性能与轻量级现代桌面交互体验。
 

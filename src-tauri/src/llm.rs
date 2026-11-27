@@ -4,7 +4,7 @@ use std::time::Duration;
 
 fn build_system_prompt(settings: &LlmSettings, req: &AiChatRequest) -> String {
     let mut parts = vec![
-        "你是 (App) Config Migrator (ACM) 内置的桌面配置迁移 AI 助手。".to_string(),
+        "你是 App Config Migrator (ACM) 内置的桌面配置迁移 AI 助手。".to_string(),
         "你的职责：协助用户识别软件配置文件与 Windows 注册表路径、解读 Diff 差异、评估跨版本迁移风险，并在需要时直接输出符合 ACM 规范的完整 `AppName.rule.md`（包含 YAML Frontmatter、`## 说明`、`## AI 提示词` 和 `## 规则` 中的 ```yaml 代码块）。".to_string(),
         "当输出可供一键应用的完整规则时，请将完整规则包裹在 ```markdown 规则块中，方便前端一键识别并保存。".to_string(),
     ];
@@ -32,7 +32,8 @@ pub async fn send_ai_chat(
     settings: &LlmSettings,
     req: &AiChatRequest,
 ) -> Result<AiChatResponse, String> {
-    if settings.api_key.trim().is_empty() {
+    let is_local = settings.base_url.contains("127.0.0.1") || settings.base_url.contains("localhost");
+    if settings.api_key.trim().is_empty() && !is_local {
         return Err("请先在「设置 -> LLM API」中填写 API Key".to_string());
     }
     if settings.base_url.trim().is_empty() || settings.model.trim().is_empty() {

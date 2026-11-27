@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "(App) Config Migrator (ACM) - Lightweight high-performance application config backup & migration tool",
+  "description": "App Config Migrator (ACM) - Lightweight high-performance application config backup & migration tool",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
