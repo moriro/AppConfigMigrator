@@ -11,6 +11,7 @@
   import TopBar from './lib/components/TopBar.svelte';
   import AppSidebar from './lib/components/AppSidebar.svelte';
   import AppDetail from './lib/components/AppDetail.svelte';
+  import type { PendingImportState } from './lib/components/DiffViewer.svelte';
   import AiAssistantPanel from './lib/components/AiAssistantPanel.svelte';
   import SettingsModal from './lib/components/SettingsModal.svelte';
   import RuleEditorModal from './lib/components/RuleEditorModal.svelte';
@@ -92,19 +93,28 @@ items:
   let exportNote = $state('');
   let isDraggingFile = $state(false);
 
+  // Compare-first import/restore flow state
+  let pendingImport = $state<PendingImportState | null>(null);
+  let backupBeforeImport = $state(true);
+
   // Modals
   let showSettings = $state(false);
   let infoModalMode = $state<'about' | 'community' | null>(null);
   let ruleEditorState = $state<{ title: string; markdown: string; filePath?: string } | null>(null);
   let repoModalState = $state<{ title: string; archives: ArchiveSummary[] } | null>(null);
 
-  // Toast notification
+  // Toast
   let toast = $state<{ text: string; kind: 'ok' | 'err' | 'info' } | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   let selectedApp = $derived(
     apps.find((a) => a.rule.frontmatter.id === selectedAppId) ?? null
   );
+
+  function basename(p: string): string {
+    const normalized = p.replace(/\\/g, '/');
+    return normalized.slice(normalized.lastIndexOf('/') + 1) || p;
+  }
 
   function showToast(text: string, kind: 'ok' | 'err' | 'info' = 'info') {
     toast = { text, kind };
@@ -141,6 +151,7 @@ items:
     loadingItems = true;
     diffReport = null;
     diffArchivePath = '';
+    pendingImport = null;
     try {
       const [items, archives] = await Promise.all([
         api.inspectAppItems(appId),
@@ -152,7 +163,6 @@ items:
       if (selectedItemIds.length === 0) {
         selectedItemIds = items.map((i) => i.item.id);
       }
-      // Pre-compute diff with latest archive if present so inline diff badges show immediately
       if (archives.length > 0) {
         diffArchivePath = archives[0].archivePath;
         void runDiff(appId, archives[0].archivePath, selectedItemIds);
@@ -198,6 +208,7 @@ items:
   async function handleSaveSettings(updated: AppSettings) {
     settings = await api.saveSettings(updated);
     exportNote = settings.defaultExportNote;
+    backupBeforeImport = settings.autoBackupBeforeImport;
     applyTheme(settings.theme);
     showToast('设置已保存', 'ok');
     await refreshAll(true);
@@ -207,7 +218,7 @@ items:
     for (const p of paths) {
       try {
         const added = await api.addAppFromPath(p);
-        showToast(`已添加应用规则：${added.frontmatter.name}`, 'ok');
+        showToast(`已添加：${added.frontmatter.name}`, 'ok');
         await refreshAll(true);
         await handleSelectApp(added.frontmatter.id);
       } catch (e) {
@@ -218,7 +229,7 @@ items:
 
   async function handleAddManualFile() {
     const picked = await openPathDialog({
-      title: '选择应用可执行文件 (.exe) 或规则文件 (.rule.md)',
+      title: '选择应用 (.exe) 或规则 (.rule.md)',
       filters: [{ name: '应用与规则', extensions: ['exe', 'md', 'lnk'] }],
     });
     if (picked) await handleDropPaths([picked]);
@@ -227,7 +238,7 @@ items:
   async function handleAddManualDir() {
     const picked = await openPathDialog({
       directory: true,
-      title: '选择软件配置目录',
+      title: '选择配置目录',
     });
     if (picked) await handleDropPaths([picked]);
   }
@@ -240,10 +251,10 @@ items:
   }
 
   async function handleDeleteRule(app: AppEntry) {
-    if (!confirm(`确定删除自定义规则「${app.rule.frontmatter.name}」吗？`)) return;
+    if (!confirm(`确定删除自定义规则「${app.rule.frontmatter.name}」？`)) return;
     try {
       await api.deleteCustomRule(app.rule.frontmatter.id);
-      showToast('已删除自定义规则', 'ok');
+      showToast('已删除规则', 'ok');
       await refreshAll(false);
     } catch (e) {
       showToast(`删除失败：${String(e)}`, 'err');
@@ -260,9 +271,6 @@ items:
     try {
       const res = await api.exportAppConfig(app.rule.frontmatter.id, ids, exportNote);
       showToast(res.message, 'ok');
-      if (res.warnings.length > 0) {
-        console.warn('ACM Export warnings:', res.warnings);
-      }
       await refreshAll(true);
     } catch (e) {
       showToast(`迁出失败：${String(e)}`, 'err');
@@ -271,16 +279,59 @@ items:
     }
   }
 
-  async function executeImport(archivePath: string, backupFirst: boolean, actionKey: string) {
+  /**
+   * 每次迁入 / 恢复均先进入对比视图显示差异，用户核对后再点击「确认迁入 / 确认恢复」。
+   */
+  async function stageCompareBeforeImport(
+    appId: string,
+    archivePath: string,
+    mode: 'import' | 'restore',
+    archiveName?: string
+  ) {
+    backupBeforeImport = settings.autoBackupBeforeImport;
+    diffArchivePath = archivePath;
+    pendingImport = {
+      archivePath,
+      archiveName: archiveName || basename(archivePath),
+      mode,
+    };
+    activeTab = 'diff';
+    await runDiff(appId, archivePath, selectedItemIds);
+  }
+
+  async function handleRestore() {
     if (!selectedApp) return;
-    busyAction = actionKey;
+    if (appArchives.length === 0) {
+      showToast('当前应用在 /repo/ 中暂无归档，可先迁出或点击「迁入」选择外部 ZIP。', 'info');
+      return;
+    }
+    const targetPath = diffArchivePath || appArchives[0].archivePath;
+    const archName = appArchives.find((a) => a.archivePath === targetPath)?.archiveName;
+    await stageCompareBeforeImport(selectedApp.rule.frontmatter.id, targetPath, 'restore', archName);
+  }
+
+  async function handleImport() {
+    if (!selectedApp) return;
+    const picked = await openPathDialog({
+      title: '选择要迁入的 UTF-8 ZIP 归档（将先展示差异对比）',
+      filters: [{ name: 'ACM 归档 (ZIP)', extensions: ['zip'] }],
+    });
+    if (!picked) return;
+    await stageCompareBeforeImport(selectedApp.rule.frontmatter.id, picked, 'import');
+  }
+
+  async function handleConfirmPendingImport() {
+    if (!selectedApp || !pendingImport) return;
+    const current = pendingImport;
+    busyAction = current.mode;
     try {
       const res = await api.importAppConfig(
         selectedApp.rule.frontmatter.id,
-        archivePath,
+        current.archivePath,
         selectedItemIds,
-        backupFirst
+        backupBeforeImport
       );
+      pendingImport = null;
       showToast(res.message, 'ok');
       await refreshAll(true);
     } catch (e) {
@@ -288,30 +339,6 @@ items:
     } finally {
       busyAction = null;
     }
-  }
-
-  async function handleRestore() {
-    if (!selectedApp) return;
-    if (appArchives.length === 0) {
-      showToast('当前应用在 /repo/ 中尚无归档，请先执行「迁出」或使用「迁入」选择外部 ZIP。', 'info');
-      return;
-    }
-    const targetPath = diffArchivePath || appArchives[0].archivePath;
-    const archName = appArchives.find((a) => a.archivePath === targetPath)?.archiveName ?? targetPath;
-    if (!confirm(`确认从归档「${archName}」恢复已勾选的 ${selectedItemIds.length} 项配置吗？`)) {
-      return;
-    }
-    await executeImport(targetPath, false, 'restore');
-  }
-
-  async function handleImport(backupFirst: boolean) {
-    if (!selectedApp) return;
-    const picked = await openPathDialog({
-      title: backupFirst ? '选择要迁入的 UTF-8 ZIP 归档（将先自动备份当前配置）' : '选择要迁入的 UTF-8 ZIP 归档',
-      filters: [{ name: 'ACM 归档 (ZIP)', extensions: ['zip'] }],
-    });
-    if (!picked) return;
-    await executeImport(picked, backupFirst, backupFirst ? 'backup_import' : 'import');
   }
 
   async function handlePickExternalDiffArchive() {
@@ -322,6 +349,7 @@ items:
     });
     if (picked) {
       diffArchivePath = picked;
+      pendingImport = null;
       activeTab = 'diff';
       await runDiff(selectedApp.rule.frontmatter.id, picked, selectedItemIds);
     }
@@ -333,6 +361,7 @@ items:
     (async () => {
       settings = await api.getSettings();
       exportNote = settings.defaultExportNote || '';
+      backupBeforeImport = settings.autoBackupBeforeImport;
       applyTheme(settings.theme);
       await refreshAll(false);
 
@@ -438,6 +467,8 @@ items:
       {busyAction}
       {exportNote}
       timeFormat={settings.timeFormat}
+      {pendingImport}
+      {backupBeforeImport}
       onChangeTab={(t) => (activeTab = t)}
       onToggleItem={(id) => {
         if (selectedItemIds.includes(id)) {
@@ -454,6 +485,7 @@ items:
       onChangeExportNote={(v) => (exportNote = v)}
       onSelectDiffArchive={(p) => {
         diffArchivePath = p;
+        pendingImport = null;
         if (selectedApp) void runDiff(selectedApp.rule.frontmatter.id, p, selectedItemIds);
       }}
       onPickExternalDiffArchive={handlePickExternalDiffArchive}
@@ -462,6 +494,9 @@ items:
           void runDiff(selectedApp.rule.frontmatter.id, diffArchivePath, selectedItemIds);
         }
       }}
+      onToggleBackupBeforeImport={(val) => (backupBeforeImport = val)}
+      onConfirmPendingImport={handleConfirmPendingImport}
+      onCancelPendingImport={() => (pendingImport = null)}
       onEditRule={() => {
         if (!selectedApp) return;
         ruleEditorState = {
@@ -478,8 +513,7 @@ items:
         };
       }}
       onRestore={handleRestore}
-      onImport={() => handleImport(false)}
-      onBackupAndImport={() => handleImport(true)}
+      onImport={handleImport}
       onExport={() => handleExport()}
     />
 
@@ -525,14 +559,15 @@ items:
           await handleSelectApp(arch.appId);
         }
         diffArchivePath = arch.archivePath;
+        pendingImport = null;
         activeTab = 'diff';
         await runDiff(arch.appId, arch.archivePath, selectedItemIds);
       }}
-      onRestoreArchive={async (arch, backupFirst) => {
+      onImportArchive={async (arch) => {
         if (selectedAppId !== arch.appId) {
           await handleSelectApp(arch.appId);
         }
-        await executeImport(arch.archivePath, backupFirst, backupFirst ? 'backup_import' : 'restore');
+        await stageCompareBeforeImport(arch.appId, arch.archivePath, 'import', arch.archiveName);
       }}
     />
   {/if}
@@ -543,11 +578,11 @@ items:
 
   {#if toast}
     <div
-      class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl shadow-xl border text-xs font-medium backdrop-blur-md {toast.kind === 'ok'
-        ? 'bg-emerald-600/95 border-emerald-400/50 text-white'
+      class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-md shadow-lg border text-xs font-medium {toast.kind === 'ok'
+        ? 'bg-[var(--acm-surface)] border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
         : toast.kind === 'err'
-          ? 'bg-rose-600/95 border-rose-400/50 text-white'
-          : 'bg-[var(--acm-surface)]/95 border-[var(--acm-border)] text-[var(--acm-text)]'}"
+          ? 'bg-[var(--acm-surface)] border-rose-500/50 text-rose-700 dark:text-rose-400'
+          : 'bg-[var(--acm-surface)] border-[var(--acm-border-strong)] text-[var(--acm-text)]'}"
     >
       {toast.text}
     </div>

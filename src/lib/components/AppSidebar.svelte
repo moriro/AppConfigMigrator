@@ -41,11 +41,9 @@
   let filterMode = $state<'all' | 'installed' | 'preset'>('all');
   let addMenuOpen = $state(false);
 
-  // Hover floating card state
   let hoveredApp = $state<AppEntry | null>(null);
-  let hoverY = $state(80);
+  let hoverY = $state(60);
 
-  // Context menu state
   let ctxMenu = $state<{ app: AppEntry; x: number; y: number } | null>(null);
 
   let filteredApps = $derived(
@@ -67,7 +65,7 @@
   function handleMouseEnter(app: AppEntry, e: MouseEvent) {
     hoveredApp = app;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    hoverY = Math.min(Math.max(rect.top, 56), window.innerHeight - 210);
+    hoverY = Math.min(Math.max(rect.top, 46), window.innerHeight - 190);
   }
 
   function handleContextMenu(app: AppEntry, e: MouseEvent) {
@@ -75,8 +73,8 @@
     hoveredApp = null;
     ctxMenu = {
       app,
-      x: Math.min(e.clientX, window.innerWidth - 220),
-      y: Math.min(e.clientY, window.innerHeight - 220),
+      x: Math.min(e.clientX, window.innerWidth - 210),
+      y: Math.min(e.clientY, window.innerHeight - 210),
     };
   }
 
@@ -100,39 +98,38 @@
 />
 
 <aside
-  class="w-76 shrink-0 flex flex-col border-r border-[var(--acm-border)] bg-[var(--acm-surface)] relative select-none"
+  class="w-68 shrink-0 flex flex-col border-r border-[var(--acm-border)] bg-[var(--acm-surface)] relative select-none"
   ondragover={(e) => e.preventDefault()}
   ondrop={handleHtmlDrop}
 >
-  <!-- 顶部搜索与添加栏 -->
-  <div class="p-2.5 border-b border-[var(--acm-border)] space-y-2">
+  <!-- 搜索与添加 -->
+  <div class="p-2 border-b border-[var(--acm-border)] space-y-1.5">
     <div class="flex items-center gap-1.5">
       <div class="relative flex-1">
         <Icon
           name="search"
-          size={14}
-          class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--acm-muted)]"
+          size={13}
+          class="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--acm-muted)]"
         />
         <input
           type="text"
           bind:value={search}
-          placeholder="搜索应用 / 厂商 / 标签..."
-          class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-sky-500"
+          placeholder="筛选应用..."
+          class="w-full h-7 pl-7 pr-2 text-xs rounded border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
         />
       </div>
 
       <div class="relative">
         <button
           type="button"
-          class="px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium flex items-center gap-1 cursor-pointer"
+          class="h-7 w-7 rounded border border-[var(--acm-border)] bg-[var(--acm-surface-2)] hover:bg-[var(--acm-hover)] flex items-center justify-center cursor-pointer"
           onclick={(e) => {
             e.stopPropagation();
             addMenuOpen = !addMenuOpen;
           }}
-          title="手动添加应用或导入规则"
+          title="手动添加应用或规则"
         >
           <Icon name="plus" size={14} />
-          <span>添加</span>
         </button>
 
         {#if addMenuOpen}
@@ -141,59 +138,58 @@
             tabindex="-1"
             onclick={(e) => e.stopPropagation()}
             onkeydown={(e) => e.key === 'Escape' && (addMenuOpen = false)}
-            class="absolute right-0 top-9 w-48 rounded-xl border border-[var(--acm-border)] bg-[var(--acm-surface)] shadow-xl py-1 z-50 text-xs"
+            class="absolute right-0 top-8 w-44 rounded-md border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-lg py-1 z-50 text-xs"
           >
             <button
               type="button"
-              class="w-full px-3 py-2 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+              class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
               onclick={() => {
                 addMenuOpen = false;
                 onAddManualFile();
               }}
             >
-              <Icon name="file" size={14} class="text-sky-500" />
-              <span>选择 .exe 或 .rule.md</span>
+              <Icon name="file" size={13} class="text-[var(--acm-muted)]" />
+              <span>选择 .exe / .rule.md</span>
             </button>
             <button
               type="button"
-              class="w-full px-3 py-2 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+              class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
               onclick={() => {
                 addMenuOpen = false;
                 onAddManualDir();
               }}
             >
-              <Icon name="folder" size={14} class="text-amber-500" />
+              <Icon name="folder" size={13} class="text-[var(--acm-muted)]" />
               <span>选择配置目录</span>
             </button>
             <div class="my-1 border-t border-[var(--acm-border)]"></div>
             <button
               type="button"
-              class="w-full px-3 py-2 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+              class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
               onclick={() => {
                 addMenuOpen = false;
                 onCreateRuleModal();
               }}
             >
-              <Icon name="edit" size={14} class="text-emerald-500" />
-              <span>手动编写 .rule.md</span>
+              <Icon name="edit" size={13} class="text-[var(--acm-muted)]" />
+              <span>新建 .rule.md</span>
             </button>
           </div>
         {/if}
       </div>
     </div>
 
-    <!-- 过滤标签 -->
     <div class="flex items-center gap-1 text-[11px]">
       {#each [
-        { id: 'all', label: `全部 (${apps.length})` },
-        { id: 'installed', label: `已识别 (${apps.filter((a) => a.installed).length})` },
-        { id: 'preset', label: `预设 (${apps.filter((a) => a.rule.tier === 'preset').length})` },
+        { id: 'all', label: `全部 ${apps.length}` },
+        { id: 'installed', label: `已识别 ${apps.filter((a) => a.installed).length}` },
+        { id: 'preset', label: `预设 ${apps.filter((a) => a.rule.tier === 'preset').length}` },
       ] as tab}
         <button
           type="button"
-          class="px-2 py-0.5 rounded-md transition-colors cursor-pointer {filterMode === tab.id
-            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-surface-2)]'}"
+          class="px-2 py-0.5 rounded transition-colors cursor-pointer tabular-nums {filterMode === tab.id
+            ? 'bg-[var(--acm-hover)] text-[var(--acm-text)] font-medium'
+            : 'text-[var(--acm-muted)] hover:text-[var(--acm-text)]'}"
           onclick={() => (filterMode = tab.id as 'all' | 'installed' | 'preset')}
         >
           {tab.label}
@@ -202,17 +198,15 @@
     </div>
   </div>
 
-  <!-- 拖入提示区 / 列表 -->
-  <div class="flex-1 overflow-y-auto p-2 space-y-1.5 relative">
+  <!-- 应用列表 -->
+  <div class="flex-1 overflow-y-auto divide-y divide-[var(--acm-border)]/60 relative">
     {#if isDraggingFile}
       <div
-        class="absolute inset-2 rounded-xl border-2 border-dashed border-sky-500 bg-sky-500/10 backdrop-blur-[1px] z-30 flex flex-col items-center justify-center text-center p-4 pointer-events-none"
+        class="absolute inset-2 rounded border-2 border-dashed border-[var(--acm-accent)] bg-[var(--acm-surface)]/95 z-30 flex flex-col items-center justify-center text-center p-4 pointer-events-none"
       >
-        <Icon name="plus" size={28} class="text-sky-500 mb-2" />
-        <div class="text-sm font-semibold text-sky-600 dark:text-sky-300">释放即可添加应用</div>
-        <div class="text-xs text-[var(--acm-muted)] mt-1">
-          支持拖入 .exe、配置文件夹或 AppName.rule.md
-        </div>
+        <Icon name="plus" size={22} class="text-[var(--acm-accent)] mb-1.5" />
+        <div class="text-xs font-semibold">释放以添加应用</div>
+        <div class="text-[11px] text-[var(--acm-muted)] mt-0.5">.exe / 目录 / .rule.md</div>
       </div>
     {/if}
 
@@ -222,118 +216,98 @@
       <div
         role="button"
         tabindex="0"
-        class="group rounded-xl p-2.5 border transition-all cursor-pointer {active
-          ? 'border-sky-500/70 bg-sky-500/10 shadow-xs'
-          : 'border-transparent hover:border-[var(--acm-border)] hover:bg-[var(--acm-surface-2)]/70'}"
+        class="px-3 py-2.5 transition-colors cursor-pointer border-l-2 {active
+          ? 'border-l-[var(--acm-accent)] bg-[var(--acm-accent-soft)]'
+          : 'border-l-transparent hover:bg-[var(--acm-hover)]/70'}"
         onclick={() => onSelect(fm.id)}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect(fm.id)}
         onmouseenter={(e) => handleMouseEnter(app, e)}
         onmouseleave={() => (hoveredApp = null)}
         oncontextmenu={(e) => handleContextMenu(app, e)}
       >
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span
-                class="w-2 h-2 rounded-full shrink-0 {app.installed
-                  ? 'bg-emerald-500'
-                  : 'bg-slate-400/50'}"
-                title={app.installed ? '已在本机识别到配置或安装' : '未在本机检测到'}
-              ></span>
-              <span class="text-sm font-semibold truncate">
-                {#if fm.vendor && fm.vendor !== 'Custom' && fm.vendor !== 'Blender Foundation' && fm.vendor !== '自定义'}
-                  <span class="text-[var(--acm-muted)] font-normal">[{fm.vendor}]</span>
-                {/if}
-                {fm.name}
-              </span>
-            </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span
+              class="w-1.5 h-1.5 rounded-full shrink-0 {app.installed
+                ? 'bg-emerald-500'
+                : 'bg-[var(--acm-muted)]/35'}"
+            ></span>
+            <span class="text-[13px] font-medium truncate">
+              {#if fm.vendor && fm.vendor !== 'Custom' && fm.vendor !== 'Blender Foundation' && fm.vendor !== '自定义'}
+                <span class="text-[var(--acm-muted)] font-normal">[{fm.vendor}]</span>
+              {/if}
+              {fm.name}
+            </span>
+          </div>
+
+          <span class="text-[11px] font-mono tabular-nums text-[var(--acm-muted)] shrink-0">
+            {app.installed ? formatBytes(app.totalSizeBytes) : '—'}
+          </span>
+        </div>
+
+        <!-- 克制的单色细线标签：作者/公司, 类型, 添加方式 -->
+        <div class="flex items-center justify-between gap-2 mt-1.5">
+          <div class="flex items-center gap-1 min-w-0 overflow-hidden">
+            <span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--acm-border)] bg-[var(--acm-surface-2)] text-[var(--acm-muted)] truncate">
+              {fm.vendor}
+            </span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--acm-border)] bg-[var(--acm-surface-2)] text-[var(--acm-muted)] truncate">
+              {fm.category}
+            </span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--acm-border)] text-[var(--acm-muted)] shrink-0">
+              {sourceLabel(fm.source)}
+            </span>
           </div>
 
           {#if app.archiveCount > 0}
-            <span
-              class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400"
-              title={`/repo/ 中共有 ${app.archiveCount} 个备份归档`}
-            >
-              {app.archiveCount} 备份
+            <span class="text-[10px] font-mono tabular-nums text-[var(--acm-muted)] shrink-0">
+              {app.archiveCount} zip
             </span>
           {/if}
-        </div>
-
-        <!-- 作者/公司, 类型, 添加方式 tag -->
-        <div class="flex flex-wrap items-center gap-1 mt-1.5">
-          <span
-            class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--acm-surface-2)] text-[var(--acm-muted)] border border-[var(--acm-border)]/70"
-          >
-            {fm.vendor}
-          </span>
-          <span
-            class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
-          >
-            {fm.category}
-          </span>
-          <span
-            class="text-[10px] px-1.5 py-0.5 rounded {fm.source === 'preset'
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-              : fm.source === 'ai'
-                ? 'bg-purple-500/10 text-purple-600 dark:text-purple-300'
-                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}"
-          >
-            {sourceLabel(fm.source)}
-          </span>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-[var(--acm-muted)] mt-1.5 font-mono">
-          <span>{app.installed ? formatBytes(app.totalSizeBytes) : '未检测到'}</span>
-          <span>{app.rule.items.length} 项规则</span>
         </div>
       </div>
     {:else}
       <div class="text-center py-10 px-4 text-xs text-[var(--acm-muted)]">
-        没有匹配的应用，可点击上方“添加”或直接拖入软件目录 / `.exe` / `.rule.md`。
+        无匹配应用。点击右上角 + 或拖入文件添加。
       </div>
     {/each}
   </div>
 
-  <!-- 底部拖入提示条 -->
   <div
-    class="px-3 py-2 border-t border-[var(--acm-border)] text-[11px] text-[var(--acm-muted)] flex items-center justify-between"
+    class="px-3 py-1.5 border-t border-[var(--acm-border)] text-[11px] text-[var(--acm-muted)] flex items-center justify-between bg-[var(--acm-surface-2)]/50"
   >
-    <span>拖入 .exe / 目录 / .rule.md 添加</span>
-    <span>右键查/比</span>
+    <span>支持拖入添加</span>
+    <span>右键查看 / 比较</span>
   </div>
 
-  <!-- Hover 扫过浮窗：来源、大小、安装时间、改动时间 -->
+  <!-- Hover 扫过浮窗 -->
   {#if hoveredApp && !ctxMenu}
     {@const fm = hoveredApp.rule.frontmatter}
     <div
       style="top: {hoverY}px;"
-      class="fixed left-[312px] w-76 rounded-xl border border-[var(--acm-border)] bg-[var(--acm-surface)]/95 backdrop-blur-md shadow-2xl p-3 z-50 pointer-events-none text-xs space-y-1.5"
+      class="fixed left-[278px] w-72 rounded-md border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-lg p-2.5 z-50 pointer-events-none text-xs space-y-1.5"
     >
-      <div class="flex items-center justify-between border-b border-[var(--acm-border)] pb-1.5">
-        <span class="font-semibold text-sm">{fm.name}</span>
-        <span
-          class="text-[10px] px-1.5 py-0.5 rounded {hoveredApp.installed
-            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            : 'bg-slate-500/15 text-[var(--acm-muted)]'}"
-        >
-          {hoveredApp.installed ? '已识别' : '未安装'}
+      <div class="flex items-center justify-between border-b border-[var(--acm-border)] pb-1">
+        <span class="font-semibold">{fm.name}</span>
+        <span class="text-[11px] text-[var(--acm-muted)]">
+          {hoveredApp.installed ? '已识别' : '未检测到'}
         </span>
       </div>
 
-      <div class="grid grid-cols-[64px_1fr] gap-y-1 text-[11px]">
-        <span class="text-[var(--acm-muted)]">来源：</span>
-        <span class="truncate">{sourceLabel(fm.source)} · {fm.vendor} ({fm.category})</span>
+      <div class="grid grid-cols-[58px_1fr] gap-y-1 text-[11px]">
+        <span class="text-[var(--acm-muted)]">来源</span>
+        <span class="truncate">{sourceLabel(fm.source)} / {fm.vendor}</span>
 
-        <span class="text-[var(--acm-muted)]">配置大小：</span>
-        <span class="font-mono">
-          {formatBytes(hoveredApp.totalSizeBytes)} ({hoveredApp.fileCount} 个文件)
+        <span class="text-[var(--acm-muted)]">大小</span>
+        <span class="font-mono tabular-nums">
+          {formatBytes(hoveredApp.totalSizeBytes)} ({hoveredApp.fileCount} 文件)
         </span>
 
-        <span class="text-[var(--acm-muted)]">安装时间：</span>
-        <span class="font-mono">{formatTime(hoveredApp.installedAt, timeFormat)}</span>
+        <span class="text-[var(--acm-muted)]">安装时间</span>
+        <span class="font-mono tabular-nums">{formatTime(hoveredApp.installedAt, timeFormat)}</span>
 
-        <span class="text-[var(--acm-muted)]">改动时间：</span>
-        <span class="font-mono">{formatTime(hoveredApp.modifiedAt, timeFormat)}</span>
+        <span class="text-[var(--acm-muted)]">改动时间</span>
+        <span class="font-mono tabular-nums">{formatTime(hoveredApp.modifiedAt, timeFormat)}</span>
       </div>
 
       {#if hoveredApp.installPath}
@@ -344,7 +318,7 @@
     </div>
   {/if}
 
-  <!-- 右键上下文菜单：查看、比较、编辑规则、快速迁出 -->
+  <!-- 右键菜单 -->
   {#if ctxMenu}
     {@const target = ctxMenu.app}
     <div
@@ -353,67 +327,67 @@
       style="left: {ctxMenu.x}px; top: {ctxMenu.y}px;"
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.key === 'Escape' && (ctxMenu = null)}
-      class="fixed w-52 rounded-xl border border-[var(--acm-border)] bg-[var(--acm-surface)] shadow-2xl py-1.5 z-50 text-xs"
+      class="fixed w-48 rounded-md border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-lg py-1 z-50 text-xs"
     >
-      <div class="px-3 py-1 text-[11px] font-semibold text-[var(--acm-muted)] border-b border-[var(--acm-border)] mb-1 truncate">
+      <div class="px-3 py-1 text-[11px] font-medium text-[var(--acm-muted)] border-b border-[var(--acm-border)] mb-1 truncate">
         {target.rule.frontmatter.name}
       </div>
       <button
         type="button"
-        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
         onclick={() => {
           ctxMenu = null;
           onViewRepo(target);
         }}
       >
-        <Icon name="archive" size={14} class="text-sky-500" />
+        <Icon name="archive" size={13} class="text-[var(--acm-muted)]" />
         <span>查看 /repo/ 归档 ({target.archiveCount})</span>
       </button>
       <button
         type="button"
-        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
         onclick={() => {
           ctxMenu = null;
           onQuickDiff(target);
         }}
       >
-        <Icon name="diff" size={14} class="text-amber-500" />
-        <span>与最新归档比较 (Diff)</span>
+        <Icon name="diff" size={13} class="text-[var(--acm-muted)]" />
+        <span>与最新归档比较</span>
       </button>
       <button
         type="button"
-        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
         onclick={() => {
           ctxMenu = null;
           onQuickExport(target);
         }}
       >
-        <Icon name="upload" size={14} class="text-emerald-500" />
-        <span>快速迁出到 /repo/</span>
+        <Icon name="upload" size={13} class="text-[var(--acm-muted)]" />
+        <span>快速迁出</span>
       </button>
       <button
         type="button"
-        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-surface-2)] flex items-center gap-2 cursor-pointer"
+        class="w-full px-3 py-1.5 text-left hover:bg-[var(--acm-hover)] flex items-center gap-2 cursor-pointer"
         onclick={() => {
           ctxMenu = null;
           onEditRule(target);
         }}
       >
-        <Icon name="edit" size={14} class="text-indigo-500" />
-        <span>查看 / 编辑规则 (.rule.md)</span>
+        <Icon name="edit" size={13} class="text-[var(--acm-muted)]" />
+        <span>编辑规则 (.rule.md)</span>
       </button>
       {#if target.rule.tier === 'custom'}
         <div class="my-1 border-t border-[var(--acm-border)]"></div>
         <button
           type="button"
-          class="w-full px-3 py-1.5 text-left hover:bg-rose-500/15 text-rose-500 flex items-center gap-2 cursor-pointer"
+          class="w-full px-3 py-1.5 text-left hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center gap-2 cursor-pointer"
           onclick={() => {
             ctxMenu = null;
             onDeleteRule(target);
           }}
         >
-          <Icon name="trash" size={14} />
-          <span>删除自定义规则</span>
+          <Icon name="trash" size={13} />
+          <span>删除规则</span>
         </button>
       {/if}
     </div>
