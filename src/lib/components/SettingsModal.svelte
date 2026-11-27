@@ -64,54 +64,56 @@
   }
 </script>
 
-<div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+<div class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
   <div
-    class="w-full max-w-2xl rounded-lg border border-[var(--acm-border-strong)] bg-[var(--acm-surface)] shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
+    class="w-full max-w-2xl rounded-2xl border border-[var(--acm-border)] bg-[var(--acm-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
   >
-    <div class="h-10 px-4 border-b border-[var(--acm-border)] flex items-center justify-between">
-      <div class="flex items-center gap-2 font-semibold text-xs">
-        <Icon name="settings" size={14} class="text-[var(--acm-accent)]" />
+    <div class="px-5 py-3.5 border-b border-[var(--acm-border)] flex items-center justify-between">
+      <div class="flex items-center gap-2 font-semibold">
+        <Icon name="settings" size={18} class="text-sky-500" />
         <span>设置</span>
       </div>
       <button
         type="button"
-        class="w-6 h-6 rounded flex items-center justify-center hover:bg-[var(--acm-hover)] text-[var(--acm-muted)] cursor-pointer"
+        class="p-1 rounded-lg hover:bg-[var(--acm-surface-2)] text-[var(--acm-muted)] cursor-pointer"
         onclick={onClose}
       >
-        <Icon name="x" size={14} />
+        <Icon name="x" size={16} />
       </button>
     </div>
 
     <div class="flex flex-1 min-h-0">
-      <nav class="w-38 shrink-0 border-r border-[var(--acm-border)] p-2 space-y-1 text-xs bg-[var(--acm-surface-2)]/50">
+      <!-- 左侧导航 -->
+      <nav class="w-40 shrink-0 border-r border-[var(--acm-border)] p-2 space-y-1 text-xs">
         <button
           type="button"
-          class="w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer {activeTab === 'llm'
-            ? 'bg-[var(--acm-accent-soft)] text-[var(--acm-accent)] font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]'}"
+          class="w-full px-3 py-2 rounded-lg text-left font-medium cursor-pointer {activeTab === 'llm'
+            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-surface-2)]'}"
           onclick={() => (activeTab = 'llm')}
         >
           LLM API 与模型
         </button>
         <button
           type="button"
-          class="w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer {activeTab === 'general'
-            ? 'bg-[var(--acm-accent-soft)] text-[var(--acm-accent)] font-medium'
-            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-hover)]'}"
+          class="w-full px-3 py-2 rounded-lg text-left font-medium cursor-pointer {activeTab === 'general'
+            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+            : 'text-[var(--acm-muted)] hover:bg-[var(--acm-surface-2)]'}"
           onclick={() => (activeTab = 'general')}
         >
           其他
         </button>
       </nav>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
+      <!-- 右侧内容 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
         {#if activeTab === 'llm'}
           <div class="space-y-3">
             <div>
               <label for="llm-proto" class="block font-medium mb-1">接口协议</label>
               <select
                 id="llm-proto"
-                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-sky-500"
                 value={draft.llm.protocol}
                 onchange={(e) =>
                   applyProtocolDefaults((e.currentTarget as HTMLSelectElement).value as LlmProtocol)}
@@ -123,25 +125,25 @@
             </div>
 
             <div>
-              <label for="llm-url" class="block font-medium mb-1">Base URL</label>
+              <label for="llm-url" class="block font-medium mb-1">API Base URL</label>
               <input
                 id="llm-url"
                 type="text"
                 bind:value={draft.llm.baseUrl}
                 placeholder="https://api.openai.com/v1"
-                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
               />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="llm-model" class="block font-medium mb-1">模型 (Model)</label>
+                <label for="llm-model" class="block font-medium mb-1">模型名称 (Model)</label>
                 <input
                   id="llm-model"
                   type="text"
                   bind:value={draft.llm.model}
-                  placeholder="gpt-4.1-mini"
-                  class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                  placeholder="gpt-4.1-mini / claude-sonnet-4-20250514"
+                  class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
                 />
               </div>
               <div>
@@ -153,7 +155,7 @@
                   max="1"
                   step="0.1"
                   bind:value={draft.llm.temperature}
-                  class="w-full mt-2 accent-[var(--acm-accent)]"
+                  class="w-full mt-2 accent-sky-500"
                 />
               </div>
             </div>
@@ -165,7 +167,7 @@
                 type="password"
                 bind:value={draft.llm.apiKey}
                 placeholder="sk-..."
-                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
               />
             </div>
 
@@ -175,35 +177,36 @@
                 id="llm-sys"
                 rows="3"
                 bind:value={draft.llm.customSystemPrompt}
-                class="w-full p-2 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                placeholder="例如：优先用中文给出精确的 Windows 环境变量路径与注册表键值..."
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-sky-500"
               ></textarea>
             </div>
 
             <div class="flex items-center gap-3 pt-1">
               <button
                 type="button"
-                class="h-7 px-3 rounded-md border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
+                class="px-3 py-1.5 rounded-lg border border-[var(--acm-border)] hover:bg-[var(--acm-surface-2)] font-medium cursor-pointer"
                 onclick={handleTestConnection}
                 disabled={testing}
               >
                 {testing ? '测试中...' : '测试连接'}
               </button>
               {#if testMsg}
-                <span class="text-[11px] break-all {testOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                <span class="text-[11px] break-all {testOk ? 'text-emerald-500' : 'text-rose-500'}">
                   {testMsg}
                 </span>
               {/if}
             </div>
           </div>
         {:else}
-          <div class="space-y-3.5">
+          <div class="space-y-3">
             <div>
               <label for="rules-dir" class="block font-medium mb-1">规则库目录 (.rule.md)</label>
               <input
                 id="rules-dir"
                 type="text"
                 bind:value={draft.rulesDir}
-                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] font-mono focus:outline-none focus:border-sky-500"
               />
             </div>
 
@@ -214,12 +217,12 @@
                 type="text"
                 bind:value={draft.defaultExportNote}
                 placeholder="留空则不附带「备注」"
-                class="w-full h-8 px-2.5 rounded-md border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-[var(--acm-accent)]"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--acm-border)] bg-[var(--acm-bg)] focus:outline-none focus:border-sky-500"
               />
             </div>
 
             <label class="flex items-center gap-2 pt-1 cursor-pointer">
-              <input type="checkbox" bind:checked={draft.autoBackupBeforeImport} class="accent-[var(--acm-accent)]" />
+              <input type="checkbox" bind:checked={draft.autoBackupBeforeImport} />
               <span>迁入对比确认栏默认勾选“写入前自动备份当前配置”</span>
             </label>
           </div>
@@ -227,21 +230,21 @@
       </div>
     </div>
 
-    <div class="px-4 py-2.5 border-t border-[var(--acm-border)] flex items-center justify-end gap-2">
+    <div class="px-5 py-3 border-t border-[var(--acm-border)] flex items-center justify-end gap-2">
       <button
         type="button"
-        class="h-7 px-3 rounded-md text-xs border border-[var(--acm-border-strong)] hover:bg-[var(--acm-hover)] cursor-pointer"
+        class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--acm-border)] hover:bg-[var(--acm-surface-2)] cursor-pointer"
         onclick={onClose}
       >
         取消
       </button>
       <button
         type="button"
-        class="h-7 px-3.5 rounded-md text-xs font-medium bg-[var(--acm-accent)] hover:bg-[var(--acm-accent-hover)] text-white cursor-pointer"
+        class="px-4 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white cursor-pointer"
         onclick={handleSubmit}
         disabled={saving}
       >
-        {saving ? '保存中...' : '保存'}
+        {saving ? '保存中...' : '保存设置'}
       </button>
     </div>
   </div>

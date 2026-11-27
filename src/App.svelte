@@ -578,11 +578,11 @@ items:
 
   {#if toast}
     <div
-      class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-md shadow-lg border text-xs font-medium {toast.kind === 'ok'
-        ? 'bg-[var(--acm-surface)] border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
+      class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl shadow-xl border text-xs font-medium backdrop-blur-md {toast.kind === 'ok'
+        ? 'bg-emerald-600/95 border-emerald-400/50 text-white'
         : toast.kind === 'err'
-          ? 'bg-[var(--acm-surface)] border-rose-500/50 text-rose-700 dark:text-rose-400'
-          : 'bg-[var(--acm-surface)] border-[var(--acm-border-strong)] text-[var(--acm-text)]'}"
+          ? 'bg-rose-600/95 border-rose-400/50 text-white'
+          : 'bg-[var(--acm-surface)]/95 border-[var(--acm-border)] text-[var(--acm-text)]'}"
     >
       {toast.text}
     </div>
