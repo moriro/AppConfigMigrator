@@ -1,0 +1,22 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# User Runtime Data & Local Backups
+repo/*.zip
+repo/*/
+!repo/.gitkeep
+rules/custom/*.rule.md
+!rules/custom/.gitkeep
+.acm-settings.json
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
